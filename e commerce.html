@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NovaCart — Creative E‑Commerce UI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#9aa8b2; --accent:#6fe7c4; --accent-2:#7aa2ff;
+      --glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{
+      margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial; background:radial-gradient(800px 600px at 10% 10%, rgba(122,162,255,0.07), transparent),
+      radial-gradient(700px 500px at 90% 90%, rgba(111,231,196,0.04), transparent), var(--bg); color:#e6f0f2; -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;padding:24px;
+    }
+    .container{max-width:1200px;margin:0 auto}
+
+    /* Header */
+    header{display:flex;align-items:center;gap:20px;justify-content:space-between;margin-bottom:18px}
+    .brand{display:flex;gap:14px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:#042029;font-weight:800;font-family:'Playfair Display', serif;font-size:20px;box-shadow:0 6px 18px rgba(122,162,255,0.08), 0 6px 10px rgba(111,231,196,0.03)}
+    .brand h1{font-size:18px;margin:0}
+    .searchbar{flex:1;margin-left:10px;display:flex;align-items:center;background:var(--glass);backdrop-filter:blur(6px);padding:8px;border-radius:12px;gap:8px;border:1px solid rgba(255,255,255,0.03)}
+    .searchbar input{background:transparent;border:0;outline:none;color:var(--muted);font-weight:600}
+
+    .actions{display:flex;align-items:center;gap:12px}
+    .icon-btn{background:transparent;border:0;padding:10px;border-radius:10px;cursor:pointer;color:var(--muted)}
+    .cart-btn{position:relative}
+    .badge{position:absolute;right:6px;top:6px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#021119;font-weight:700;border-radius:8px;padding:2px 6px;font-size:12px}
+
+    /* Hero */
+    .hero{display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:stretch;margin-bottom:22px}
+    .hero-card{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);padding:26px;border-radius:18px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 8px 30px rgba(2,8,23,0.6)}
+    .hero .title{font-family:'Playfair Display',serif;font-size:28px;margin:0 0 8px}
+    .hero p{color:var(--muted);margin:0 0 14px}
+    .tag-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .tag{background:rgba(255,255,255,0.03);padding:6px 10px;border-radius:999px;font-size:13px;color:var(--muted)}
+    .hero-cta{display:flex;gap:8px}
+    .btn{padding:10px 14px;border-radius:12px;border:0;cursor:pointer;font-weight:700}
+    .btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#021119}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+
+    /* Filters + products */
+    .controls{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+    .filters{display:flex;gap:8px}
+    .chip{padding:8px 10px;background:var(--glass);border-radius:10px;border:1px solid rgba(255,255,255,0.02);cursor:pointer;color:var(--muted);font-weight:700}
+
+    .grid{display:grid;grid-template-columns:repeat(3, 1fr);gap:16px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);overflow:hidden;position:relative}
+    .thumb{height:180px;border-radius:10px;overflow:hidden;margin-bottom:10px}
+    .thumb img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1);transition:transform .6s cubic-bezier(.2,.9,.3,1)}
+    .card:hover .thumb img{transform:scale(1.08)}
+    .meta{display:flex;justify-content:space-between;align-items:center}
+    .meta h3{margin:0;font-size:16px}
+    .price{font-weight:800}
+    .small{color:var(--muted);font-size:13px}
+
+    /* Floating cart */
+    .cart-panel{position:fixed;right:20px;top:90px;width:320px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:14px;padding:12px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 10px 30px rgba(2,8,23,0.6);max-height:70vh;overflow:auto}
+    .cart-item{display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;border-bottom:1px dashed rgba(255,255,255,0.03)}
+    .cart-item img{width:56px;height:56px;border-radius:8px;object-fit:cover}
+    .qty{display:flex;gap:6px;align-items:center}
+    .muted{color:var(--muted)}
+
+    /* modal */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px}
+    .modal.show{display:flex}
+    .modal-card{width:min(920px,96%);background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);padding:18px;border-radius:14px;border:1px solid rgba(255,255,255,0.04);display:flex;gap:18px}
+    .modal-left{width:48%}
+    .modal-right{width:52%;display:flex;flex-direction:column;gap:8px}
+
+    footer{margin-top:20px;color:var(--muted);font-size:13px;text-align:center}
+
+    /* responsive */
+    @media (max-width:980px){
+      .grid{grid-template-columns:repeat(2,1fr)}
+      .hero{grid-template-columns:1fr 300px}
+    }
+    @media (max-width:700px){
+      header{flex-direction:column;align-items:flex-start;gap:12px}
+      .hero{grid-template-columns:1fr}
+      .grid{grid-template-columns:1fr}
+      .cart-panel{display:none}
+    }
+
+    /* subtle animation for add to cart */
+    .fly{position:fixed;pointer-events:none;z-index:9999;transition:transform .8s cubic-bezier(.2,.9,.3,1),opacity .5s}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">NC</div>
+        <div>
+          <h1 style="margin:0">NovaCart</h1>
+          <div style="font-size:12px;color:var(--muted)">Unique finds. Bold design.</div>
+        </div>
+      </div>
+
+      <div class="searchbar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="opacity:.7"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></circle></svg>
+        <input id="search" placeholder="Search for curated items, e.g. 'leather jacket'" />
+      </div>
+
+      <div class="actions">
+        <button class="icon-btn" id="themeToggle" title="Toggle theme">🌓</button>
+        <div class="cart-btn">
+          <button class="icon-btn btn-primary" id="openCart">🛒 Cart</button>
+          <div class="badge" id="cartCount">0</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-card">
+        <div class="tag-row">
+          <div class="tag">Free delivery</div>
+          <div class="tag">Artisanal</div>
+          <div class="tag">Limited drops</div>
+        </div>
+        <h2 class="title">Discover handcrafted goods, reimagined for modern life.</h2>
+        <p>NovaCart curates small-batch products from independent makers — beautiful, useful and built to last. Browse our exclusive collections and enjoy a frictionless shopping experience.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" id="viewAll">Browse Collection</button>
+          <button class="btn btn-ghost" id="surprise">Surprise Me</button>
+        </div>
+
+        <div style="margin-top:14px;color:var(--muted);font-size:14px">Trending: <strong style="color:var(--accent-2)">Ceramic Mugs</strong>, <strong style="color:var(--accent)">Eco Backpacks</strong>, <strong style="color:var(--accent-2)">Minimal Lamps</strong></div>
+      </div>
+
+      <aside style="display:flex;flex-direction:column;gap:12px">
+        <div class="hero-card" style="display:flex;flex-direction:column;gap:10px;align-items:flex-start">
+          <div style="font-size:13px;color:var(--muted)">Today's pick</div>
+          <h3 style="margin:0">Aurora Table Lamp</h3>
+          <div style="font-weight:800;font-size:18px">₹3,499</div>
+          <div style="color:var(--muted);font-size:13px">Limited stock — handcrafted in Jaipur</div>
+          <button class="btn btn-primary" style="margin-top:8px" id="pickAdd">Add to Cart</button>
+        </div>
+
+        <div class="hero-card" style="padding:12px;display:flex;align-items:center;gap:12px;justify-content:space-between">
+          <div>
+            <div style="font-size:13px;color:var(--muted)">Member perk</div>
+            <div style="font-weight:700">10% off your first order</div>
+          </div>
+          <button class="btn btn-ghost">Join</button>
+        </div>
+      </aside>
+    </section>
+
+    <div class="controls">
+      <div class="filters" id="categoryChips"></div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+        <select id="sort" class="chip" aria-label="Sort products">
+          <option value="featured">Featured</option>
+          <option value="low">Price: Low → High</option>
+          <option value="high">Price: High → Low</option>
+        </select>
+        <button class="chip" id="clearFilters">Clear</button>
+      </div>
+    </div>
+
+    <main id="catalog" class="grid"></main>
+
+    <footer>Made with ✨ by NovaCart UI — try adding your own products or connect to an API.</footer>
+  </div>
+
+  <!-- Cart panel (hidden on very small screens) -->
+  <div class="cart-panel" id="cartPanel" aria-hidden="true">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <strong>Cart</strong>
+      <button class="icon-btn" id="closeCart">✕</button>
+    </div>
+    <div id="cartItems"></div>
+    <div style="padding-top:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div class="muted">Subtotal</div><div id="subTotal">₹0</div></div>
+      <button class="btn btn-primary" style="width:100%" id="checkout">Checkout</button>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-card">
+      <div class="modal-left" id="modalImg"></div>
+      <div class="modal-right">
+        <div style="display:flex;justify-content:space-between;align-items:start">
+          <div>
+            <h2 id="modalTitle" style="margin:0"></h2>
+            <div class="muted" id="modalCategory" style="font-size:13px;margin-top:6px"></div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-weight:800;font-size:18px" id="modalPrice">₹0</div>
+          </div>
+        </div>
+        <p id="modalDesc" class="muted" style="margin:8px 0 6px"></p>
+        <div style="display:flex;gap:8px;margin-top:auto">
+          <button class="btn btn-primary" id="modalAdd">Add to cart</button>
+          <button class="btn btn-ghost" id="modalClose">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ========== Sample product data ========== */
+    const products = [
+      {id:1,title:'Aurora Table Lamp',category:'Home',price:3499,desc:'Hand-blown glass lamp with warm LED dimmer.',img:'https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=1'},
+      {id:2,title:'Fjord Ceramic Mug',category:'Kitchen',price:899,desc:'Single-origin glazed mug — dishwasher safe.',img:'https://images.unsplash.com/photo-1523942839745-7846d5f9e2f9?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=2'},
+      {id:3,title:'Nomad Leather Wallet',category:'Accessories',price:1499,desc:'Vegetable-tanned leather, slim profile.',img:'https://images.unsplash.com/photo-1519744792095-2f2205e87b6f?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=3'},
+      {id:4,title:'Luna Minimal Lamp',category:'Home',price:2799,desc:'Minimal lamp with oak base and soft light.',img:'https://images.unsplash.com/photo-1519710164239-da123dc03ef4?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=4'},
+      {id:5,title:'Saffron Spice Set',category:'Kitchen',price:699,desc:'Aromatic starter spice kit curated from local farms.',img:'https://images.unsplash.com/photo-1542831371-d531d36971e6?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=5'},
+      {id:6,title:'Atlas Eco Backpack',category:'Bags',price:3999,desc:'Recycled material, water-resistant with padded laptop sleeve.',img:'https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=6'},
+      {id:7,title:'Zen Garden Kit',category:'Home',price:1199,desc:'Desktop kit for calm and creativity.',img:'https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=7'},
+      {id:8,title:'Voyage Notebook',category:'Stationery',price:499,desc:'Hardbound travel notebook with numbered pages.',img:'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=8'},
+      {id:9,title:'Kora Cotton Throw',category:'Home',price:2099,desc:'Handwoven cotton throw with seasonal colors.',img:'https://images.unsplash.com/photo-1540574163026-643ea20ade25?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9'}
+    ];
+
+    /* ========== App state ========== */
+    let state = {
+      products: [...products],
+      cart: JSON.parse(localStorage.getItem('novacart_cart')||'{}'),
+      filter: 'All',
+      sort: 'featured'
+    };
+
+    const catalog = document.getElementById('catalog');
+    const categoryChips = document.getElementById('categoryChips');
+    const cartCount = document.getElementById('cartCount');
+    const cartPanel = document.getElementById('cartPanel');
+    const cartItems = document.getElementById('cartItems');
+    const subTotal = document.getElementById('subTotal');
+    const modal = document.getElementById('modal');
+
+    /* build category chips */
+    function buildCategories(){
+      const cats = ['All', ...new Set(products.map(p=>p.category))];
+      categoryChips.innerHTML = '';
+      cats.forEach(c=>{
+        const el = document.createElement('button');
+        el.className = 'chip'; el.textContent = c;
+        el.onclick = ()=>{ state.filter=c; render(); }
+        categoryChips.appendChild(el);
+      })
+    }
+
+    /* render product grid */
+    function render(){
+      // apply filter
+      let list = products.filter(p => state.filter === 'All' ? true : p.category === state.filter);
+      // apply search
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      if(q) list = list.filter(p => p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+      // sort
+      if(state.sort==='low') list.sort((a,b)=>a.price-b.price);
+      if(state.sort==='high') list.sort((a,b)=>b.price-a.price);
+
+      catalog.innerHTML = '';
+      list.forEach(p=>{
+        const card = document.createElement('article'); card.className='card';
+        card.innerHTML = `
+          <div class="thumb"><img loading=lazy src="${p.img}" alt="${p.title}"></div>
+          <div class="meta"><h3>${p.title}</h3><div class="price">₹${p.price}</div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+            <div class="small">${p.category}</div>
+            <div style="display:flex;gap:8px">
+              <button class="chip" data-id="${p.id}" onclick="viewProduct(${p.id})">View</button>
+              <button class="chip" data-id="${p.id}" onclick="addToCart(${p.id}, event)">Add</button>
+            </div>
+          </div>
+        `;
+        catalog.appendChild(card);
+      })
+
+      renderCartUI();
+      updateCartBadge();
+    }
+
+    function viewProduct(id){
+      const p = products.find(x=>x.id===id);
+      document.getElementById('modalTitle').textContent = p.title;
+      document.getElementById('modalDesc').textContent = p.desc;
+      document.getElementById('modalPrice').textContent = '₹'+p.price;
+      document.getElementById('modalCategory').textContent = p.category;
+      document.getElementById('modalImg').innerHTML = `<img src="${p.img}" style='width:100%;height:320px;object-fit:cover;border-radius:10px'>`;
+      document.getElementById('modalAdd').onclick = ()=>{ addToCart(p.id); hideModal(); };
+      showModal();
+    }
+
+    function showModal(){ modal.classList.add('show'); }
+    function hideModal(){ modal.classList.remove('show'); }
+
+    function addToCart(id, ev){
+      // add simple fly animation
+      if(ev){
+        const img = ev.currentTarget.closest('.card')?.querySelector('img');
+        if(img){
+          const fly = img.cloneNode(); fly.className='fly'; fly.style.width='120px'; fly.style.left = img.getBoundingClientRect().left+'px'; fly.style.top = img.getBoundingClientRect().top+'px'; document.body.appendChild(fly);
+          requestAnimationFrame(()=>{ fly.style.transform = `translate(${window.innerWidth-60 - img.getBoundingClientRect().left}px, ${90 - img.getBoundingClientRect().top}px) scale(.2)`; fly.style.opacity='0'; });
+          setTimeout(()=>fly.remove(),900);
+        }
+      }
+
+      const cur = state.cart[id]||0; state.cart[id] = cur+1; saveCart(); render();
+    }
+
+    function saveCart(){ localStorage.setItem('novacart_cart', JSON.stringify(state.cart)); }
+
+    function renderCartUI(){
+      cartItems.innerHTML = '';
+      const ids = Object.keys(state.cart);
+      let total=0;
+      if(ids.length===0){ cartItems.innerHTML = '<div class="muted">Your cart is empty — add something nice ✨</div>'; }
+      ids.forEach(i=>{
+        const p = products.find(x=>x.id==i);
+        const qty = state.cart[i];
+        total += p.price * qty;
+        const el = document.createElement('div'); el.className='cart-item';
+        el.innerHTML = `
+          <img src="${p.img}" alt="${p.title}">
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${p.title}</strong><div class='small muted'>${p.category}</div></div><div style='font-weight:800'>₹${p.price*qty}</div></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+              <div class="qty"><button class="chip" onclick="changeQty(${p.id}, -1)">-</button><div style="padding:0 6px">${qty}</div><button class="chip" onclick="changeQty(${p.id}, 1)">+</button></div>
+              <button class="chip" onclick="removeItem(${p.id})">Remove</button>
+            </div>
+          </div>
+        `;
+        cartItems.appendChild(el);
+      });
+      subTotal.textContent = '₹'+total;
+    }
+
+    function changeQty(id, delta){
+      state.cart[id] = Math.max(0, (state.cart[id]||0) + delta);
+      if(state.cart[id]===0) delete state.cart[id]; saveCart(); render();
+    }
+    function removeItem(id){ delete state.cart[id]; saveCart(); render(); }
+
+    function updateCartBadge(){
+      const count = Object.values(state.cart).reduce((s,n)=>s+n,0);
+      cartCount.textContent = count; cartCount.style.display = count>0? 'inline-block':'none';
+    }
+
+    // events
+    document.getElementById('search').addEventListener('input', ()=>render());
+    document.getElementById('sort').addEventListener('change', (e)=>{ state.sort = e.target.value; render(); });
+    document.getElementById('openCart').addEventListener('click', ()=>{ cartPanel.style.display='block'; cartPanel.setAttribute('aria-hidden','false'); });
+    document.getElementById('closeCart').addEventListener('click', ()=>{ cartPanel.style.display='none'; cartPanel.setAttribute('aria-hidden','true'); });
+    document.getElementById('modalClose').addEventListener('click', hideModal);
+    document.getElementById('modal').addEventListener('click', (e)=>{ if(e.target===modal) hideModal(); });
+    document.getElementById('clearFilters').addEventListener('click', ()=>{ state.filter='All'; document.getElementById('search').value=''; state.sort='featured'; document.getElementById('sort').value='featured'; render(); });
+    document.getElementById('viewAll').addEventListener('click', ()=>{ state.filter='All'; render(); });
+    document.getElementById('surprise').addEventListener('click', ()=>{ const pick = products[Math.floor(Math.random()*products.length)]; viewProduct(pick.id); });
+    document.getElementById('pickAdd').addEventListener('click', ()=>{ addToCart(1); });
+    document.getElementById('checkout').addEventListener('click', ()=>{ alert('Checkout placeholder — integrate your payment gateway here.'); });
+
+    // small theme toggle that flips accent colors (simple)
+    document.getElementById('themeToggle').addEventListener('click', ()=>{
+      if(document.documentElement.style.getPropertyValue('--bg')===''){
+        document.documentElement.style.setProperty('--bg','#f7fbff'); document.documentElement.style.setProperty('--card','#ffffff'); document.documentElement.style.setProperty('--muted','#345'); document.documentElement.style.setProperty('--accent','#ffb86b'); document.documentElement.style.setProperty('--accent-2','#7aa2ff'); document.body.style.color='#042029';
+      } else {
+        document.documentElement.style.removeProperty('--bg'); document.documentElement.style.removeProperty('--card'); document.documentElement.style.removeProperty('--muted'); document.documentElement.style.removeProperty('--accent'); document.documentElement.style.removeProperty('--accent-2'); document.body.style.color='';
+      }
+    });
+
+    // initialize
+    buildCategories(); render();
+  </script>
+</body>
+</html>
